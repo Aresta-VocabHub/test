@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Farsi Vocabulary Challenge - Chapter 22_Lesson 5</title>
+<style>
+  body {
+    font-family: "Times New Roman", serif;
+    max-width: 700px;
+    margin: 20px auto;
+    padding: 10px;
+  }
+  h1, h2, #vocab-word, #context-section {
+    text-align: center;
+  }
+  h1 {
+    font-weight: bold;
+    font-size: 2.2rem;
+    margin-bottom: 0;
+  }
+  h2 {
+    font-weight: normal;
+    font-size: 1.2rem;
+    margin-top: 0;
+    margin-bottom: 20px;
+  }
+  #vocab-word {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+  #answers {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+  .answer-box {
+    color: white;
+    font-family: "Times New Roman", serif;
+    font-size: 1.3rem;
+    padding: 15px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .color-blue {
+    background-color: #2196f3;
+  }
+  .color-orange {
+    background-color: #ff9800;
+  }
+  .color-purple {
+    background-color: #9c27b0;
+  }
+  .answer-box .feedback {
+    margin-left: 15px;
+    font-size: 1.5rem;
+  }
+  #context-section {
+    margin-top: 10px;
+    margin-bottom: 20px;
+  }
+  #reveal-btn {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 7px 15px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  #farsi-context {
+    /* FIX: start blurred so Reveal Context can un-blur it */
+    filter: blur(6px);
+    font-size: 1.1rem;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    user-select: none;
+    min-height: 55px;
+    margin: 0 auto;
+    max-width: 600px;
+  }
+  #farsi-context.context-clear {
+    filter: none;
+    user-select: text;
+  }
+  #english-context {
+    margin-top: 10px;
+    font-style: italic;
+    color: #555;
+    min-height: 30px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  audio {
+    width: 100%;
+    margin-top: 10px;
+    outline: none;
+  }
+  #navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  button {
+    font-family: "Times New Roman", serif;
+    font-size: 1rem;
+    padding: 10px 18px;
+    cursor: pointer;
+    background-color: #2196f3;
+    border: none;
+    border-radius: 6px;
+    color: white;
+  }
+  button:disabled {
+    background-color: #90caf9;
+    cursor: not-allowed;
+  }
+  #progress-text {
+    font-size: 1rem;
+  }
+  @media (max-width: 480px) {
+    body {
+      margin: 10px;
+    }
+    .answer-box {
+      font-size: 1rem;
+      padding: 12px 15px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Farsi Vocabulary Challenge</h1>
+<h2>Chapter 22_Lesson 5</h2>
+
+<div id="vocab-word">Loading...</div>
+
+<div id="answers"></div>
+
+<div id="context-section">
+  <button id="reveal-btn">Reveal Context</button>
+  <div id="farsi-context">...</div>
+  <div id="english-context"></div>
+  <audio id="audio-player" controls preload="none">
+    <source src="" type="audio/wav" />
+    Your browser does not support the audio element.
+  </audio>
+</div>
+
+<div id="navigation">
+  <button id="back-btn">Back</button>
+  <div id="progress-text"></div>
+  <button id="next-btn">Next</button>
+</div>
+
+<script>
+  const totalWords = 32;
+  let currentIndex = 0;
+
+const vocabData = [
+  {
+    word: "آمادگی",
+    correct: "readiness, preparation",
+    distractors: ["productivity", "achievement, accomplishment"],
+    farsiContext: "برای موفقیت در امتحان نهایی زبان فارسی، دانشجویان باید آمادگی کامل داشته باشند و تمام درس‌ها را مرور کنند",
+    englishContext: "To succeed in the final Persian language exam, students must have full readiness and review all lessons",
+    audio: "01.wav"
+  },
+  {
+    word: "اِنقِراض",
+    correct: "extinction",
+    distractors: ["endangered", "to become extinct"],
+    farsiContext: "بسیاری از گونه‌های حیوانی و گیاهی در اثر تخریب زیستگاه‌های طبیعی شان در معرض اِنقِراض قرار گرفته‌اند",
+    englishContext: "Many animal and plant species are at risk of extinction due to destruction of their natural habitats",
+    audio: "02.wav"
+  },
+  {
+    word: "بُز",
+    correct: "goat",
+    distractors: ["calf", "mammal"],
+    farsiContext: "شیر بُز هر روز جمع‌آوری می‌شود و پس از تصفیه و پاستوریزه کردن، برای تولید پنیر تازه به کار می‌رود",
+    englishContext: "Goat milk is collected every day and, after filtering and pasteurization, is used to produce fresh cheese",
+    audio: "03.wav"
+  },
+  {
+    word: "بِه لَحاظِ / اَز لَحاظِ",
+    correct: "in terms of, regarding",
+    distractors: ["ability", "characteristic(s)"],
+    farsiContext: "این پروژه به لحاظ هزینه و زمان‌بندی بسیار چالش‌برانگیز است و باید از نظر منابع انسانی نیز مورد بررسی قرار گیرد",
+    englishContext: "This project is very challenging in terms of cost and timing and must also be reviewed in terms of human resources",
+    audio: "04.wav"
+  },
+  {
+    word: "بَهرِه وَری",
+    correct: "productivity",
+    distractors: ["achievement, accomplishment", "simultaneous(ly)"],
+    farsiContext: "استفاده از تکنولوژی‌های نوین باعث افزایش بَهرِه وَری کشاورزی در کشور شده است",
+    englishContext: "Using modern technologies has increased agricultural productivity in the country",
+    audio: "05.wav"
+  },
+  {
+    word: "پَذیرِش شُدَن",
+    correct: "to be admitted to",
+    distractors: ["to locate", "annual(ly)"],
+    farsiContext: "پس از بررسی مدارک و سوابق تحصیلی، او در یکی از دانشگاه های معتبر کشور پَذیرِش شد",
+    englishContext: "After reviewing the documents and academic records, he was admitted to one of the country's reputable universities",
+    audio: "06.wav"
+  },
+  {
+    word: "پِستاندار",
+    correct: "mammal",
+    distractors: ["species, type", "rare"],
+    farsiContext: "دلفین‌ها جزو حیوانات پِستاندار هستند و فرزندان خود را با شیر تغذیه می‌کنند",
+    englishContext: "Dolphins are mammals and feed their offspring with milk",
+    audio: "07.wav"
+  },
+  {
+    word: "پیچیدِه",
+    correct: "complicated, intricate",
+    distractors: ["remarkable, significant", "a series"],
+    farsiContext: "حل این مسئله ریاضی بسیار پیچیدِه است و چالش بزرگی برای بسیاری از ریاضی دانان دنیا محسوب می شود",
+    englishContext: "Solving this math problem is very complicated and considered a major challenge for many mathematicians worldwide",
+    audio: "08.wav"
+  },
+  {
+    word: "پِیوَند",
+    correct: "transplantation, link",
+    distractors: ["reproduction, proliferation", "body organ(s), member(s)"],
+    farsiContext: "پس از انجام پیوند کلیه، بیمار بهبودی کامل خود را به دست آورد و توانست به زندگی عادی خود در کنار خانواده ادامه دهد",
+    englishContext: "After a kidney transplantation, the patient fully recovered and was able to return to normal life with the family",
+    audio: "09.wav"
+  },
+  {
+    word: "تَکثیر",
+    correct: "reproduction, proliferation",
+    distractors: ["simultaneous(ly)", "ability"],
+    farsiContext: "در آزمایشگاه، محققان در تلاشند تا با تکثیر سلول های سالم پوستی راهی برای ترمیم بافتهای آسیب دیده ناشی از سرطان پوست پیدا کنند",
+    englishContext: "In the laboratory, researchers are trying to find a way to repair tissue damaged by skin cancer by replicating healthy skin cells",
+    audio: "10.wav"
+  },
+  {
+    word: "تَوانمَندی",
+    correct: "ability",
+    distractors: ["productivity", "in terms of, regarding"],
+    farsiContext: "تلاش دانشجویان برای یادگیری زبان فارسی باعث افزایش تَوانمَندی آنها و بالا رفتن درصد موفقیت آنها در امتحان نهایی می شود",
+    englishContext: "Students' efforts to learn Persian increase their ability and raise their success rate in the final exam",
+    audio: "11.wav"
+  },
+  {
+    word: "جَنگِ تَحمیلی",
+    correct: "imposed war",
+    distractors: ["result", "remarkable, significant"],
+    farsiContext: "در دوران جَنگِ تَحمیلی، بسیاری از خانواده‌ها مجبور شدند خانه و زندگی خود را ترک کنند",
+    englishContext: "During the imposed war, many families had to leave their homes and livelihoods",
+    audio: "12.wav"
+  },
+  {
+    word: "جَنین",
+    correct: "embryo, fetus",
+    distractors: ["mammal", "body organ(s), member(s)"],
+    farsiContext: "تغذیه سالم مادر در هنگام بارداری تأثیر مستقیمی بر رشد و سلامت جَنین دارد",
+    englishContext: "Healthy maternal nutrition during pregnancy directly affects the growth and health of the fetus",
+    audio: "13.wav"
+  },
+  {
+    word: "چَشمگیر/چِشمگیر",
+    correct: "remarkable, significant",
+    distractors: ["complicated, intricate", "achievement, accomplishment"],
+    farsiContext: "در دهه های اخیر پیشرفت‌های علمی در زمینه فناوری بسیار چَشمگیر بوده و زندگی مردم را تغییر داده است",
+    englishContext: "In recent decades, scientific advances in technology have been remarkable and have changed people's lives",
+    audio: "14.wav"
+  },
+  {
+    word: "حاصِل",
+    correct: "result",
+    distractors: ["success", "achievement, accomplishment"],
+    farsiContext: "پس از ماه‌ها تحقیق و تلاش، دانشمندان موفق به تولید داروی جدیدی شدند که حاصِل آن نجات جان هزاران بیمار بود",
+    englishContext: "After months of research and effort, scientists succeeded in producing a new drug, the result of which saved thousands of lives",
+    audio: "15.wav"
+  },
+  {
+    word: "خُصوصیَّت/خُصوصیّات",
+    correct: "characteristic(s)",
+    distractors: ["ability", "in terms of, regarding"],
+    farsiContext: "هر فرد ویژگی‌ها و خُصوصیَّت های منحصر به فردی دارد که باعث تفاوت او از دیگران می شود",
+    englishContext: "Each person has unique characteristics that make them different from others",
+    audio: "16.wav"
+  },
+  {
+    word: "دَر حالِ اِنقِراض",
+    correct: "endangered",
+    distractors: ["extinction", "rare"],
+    farsiContext: "بسیاری از گونه های نادر پرندگان و حیوانات به دلیل شکار غیرقانونی و تخریب زیستگاه شان، در بسیاری از مناطق کشور دَر حالِ اِنقِراض هستند",
+    englishContext: "Many rare species of birds and animals are endangered in many areas of the country due to illegal hunting and habitat destruction",
+    audio: "17.wav"
+  },
+  {
+    word: "دَستاوَرد",
+    correct: "achievement, accomplishment",
+    distractors: ["productivity", "remarkable, significant"],
+    farsiContext: "فارغ‌التحصیلان این دانشگاه هر ساله دَستاوَردهای علمی خود را در جشنواره علمی دانشگاه به نمایش می گذارند",
+    englishContext: "Graduates of this university annually showcase their scientific achievements at the university's science festival",
+    audio: "18.wav"
+  },
+  {
+    word: "سالانه/ سالیانِه",
+    correct: "annual(ly)",
+    distractors: ["simultaneous(ly)", "result"],
+    farsiContext: "نمایشگاه خودرو هر سال در این شهر برگزار می شود و سالانه هزاران بازدیدکننده داخلی و خارجی از آن دیدن می کنند",
+    englishContext: "The car exhibition is held annually in this city, attracting thousands of domestic and foreign visitors each year",
+    audio: "19.wav"
+  },
+  {
+    word: "شَبیه‌سازی",
+    correct: "cloning, simulation",
+    distractors: ["reproduction, proliferation", "complicated, intricate"],
+    farsiContext: "دانشمندان با استفاده از تکنولوژی شَبیه‌سازی، رفتار حیوانات و روش زندگی آنها را در محیط های طبیعی مطالعه می‌کنند",
+    englishContext: "Using cloning technology, scientists study animals' behavior and lifestyle in their natural habitats",
+    audio: "20.wav"
+  },
+  {
+    word: "عُضو / اَعضا",
+    correct: "body organ(s), member(s)",
+    distractors: ["liver", "ability"],
+    farsiContext: "هر عُضو بدن نقش خاصی در بدن دارد و در همکاری با دیگر اعضای داخلی بدن باعث حفظ سلامت انسان می شود",
+    englishContext: "Each body organ has a specific role and, in cooperation with other organs, helps maintain human health",
+    audio: "21.wav"
+  },
+  {
+    word: "عَمَل",
+    correct: "surgery, operation",
+    distractors: ["performance", "to be admitted to"],
+    farsiContext: "پس از انجام عَمَل قلب باز، بیمار به سرعت بهبود یافت و توانست پس از مدّتی به زندگی عادی خود برگردد",
+    englishContext: "After open-heart surgery, the patient recovered quickly and was able to return to normal life after a while",
+    audio: "22.wav"
+  },
+  {
+    word: "قُطب",
+    correct: "hub, pole",
+    distractors: ["foundation(s), pillar(s)", "annual(ly)"],
+    farsiContext: "این شهر به عنوان قُطب علمی کشور شناخته می‌شود، همچنین دانشگاه‌ها و مراکز تحقیقاتی مهمی دارد",
+    englishContext: "This city is recognized as the scientific hub of the country and also hosts important universities and research centers",
+    audio: "23.wav"
+  },
+  {
+    word: "کَبِد",
+    correct: "liver",
+    distractors: ["body organ(s), member(s)", "rare"],
+    farsiContext: "مصرف زیاد الکل می‌تواند به کَبِد آسیب جدی برساند و در بعضی مواقع باعث فوت فرد شود",
+    englishContext: "Excessive alcohol consumption can seriously damage the liver and sometimes lead to death",
+    audio: "24.wav"
+  },
+  {
+    word: "کَم نَظیر",
+    correct: "rare",
+    distractors: ["species, type", "remarkable, significant"],
+    farsiContext: "این نقاشی در موزه نگه داری می شود و از نظر زیبایی و ارزش هنری کَم نَظیر است",
+    englishContext: "This painting is kept in the museum and is rare in terms of beauty and artistic value",
+    audio: "25.wav"
+  },
+  {
+    word: "گوساله",
+    correct: "calf",
+    distractors: ["goat", "mammal"],
+    farsiContext: "دامدارانی که بسیاری از دام های خود را در جریان سیل از دست داده بودند، از تولد یک گوسالِه تازه بسیار خوشحال شدند",
+    englishContext: "Farmers who had lost many of their livestock in the flood were very happy about the birth of a new calf",
+    audio: "26.wav"
+  },
+  {
+    word: "گونه",
+    correct: "species, type",
+    distractors: ["mammal", "rare"],
+    farsiContext: "در این منطقه چند گونه از پرندگان مختلف در کنار گونه های متفاوت حیوانی و گیاهی زندگی می‌کنند",
+    englishContext: "In this region, several species of birds live alongside different animal and plant species",
+    audio: "27.wav"
+  },
+  {
+    word: "مَعدود",
+    correct: "a few",
+    distractors: ["rare", "annual(ly)"],
+    farsiContext: "ایران از نظر جغرافیای یکی از معدود کشورها در دنیاست که به دو آبراه بزرگ تجاری دسترسی دارد",
+    englishContext: "Geographically, Iran is one of the few countries in the world with access to two major commercial waterways",
+    audio: "28.wav"
+  },
+  {
+    word: "مُنقَرِض شُدَن",
+    correct: "to become extinct",
+    distractors: ["extinction", "endangered"],
+    farsiContext: "اگر شرایط زیستگاه حیوانات تغییر نکند، برخی گونه‌ها ممکن است به زودی مُنقَرِض شوند",
+    englishContext: "If the animals' habitats do not change, some species may soon become extinct",
+    audio: "29.wav"
+  },
+  {
+    word: "نِژاد",
+    correct: "breed",
+    distractors: ["species, type", "mammal"],
+    farsiContext: "این گاوها از نژاد خاصی هستند که در برابر بیماری ها مقاومند و قادرند حجم بالایی از شیر مورد نیاز بازار را تولید کنند",
+    englishContext: "These cows are of a special breed that is resistant to diseases and can produce a high volume of milk needed for the market",
+    audio: "30.wav"
+  },
+  {
+    word: "هَمزَمان",
+    correct: "simultaneous(ly)",
+    distractors: ["annual(ly)", "a series"],
+    farsiContext: "علیرغم قطعی برق در بعضی از نقاط‌ کشور، امتحان کنکور سراسری به طور هَمزَمان در سراسر کشور با موفقیت برگزار شد",
+    englishContext: "Despite power outages in some areas of the country, the nationwide university entrance exam was successfully held simultaneously across the country",
+    audio: "31.wav"
+  },
+  {
+    word: "یِک رِشته",
+    correct: "a series",
+    distractors: ["simultaneous(ly)", "result"],
+    farsiContext: "پزشکان در حال انجام یک رشته آزمایشهای جدید روی بیماران ام اس هستند تا تأثیر داروهای جدید و عوارض جانبی آنها را روی بیماران بررسی کنند",
+    englishContext: "Doctors are conducting a series of new experiments on MS patients to study the effects and side effects of new drugs on patients",
+    audio: "32.wav"
+  }
+];
+
+  // shuffle answers function (mix correct and distractors)
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  const vocabWordElem = document.getElementById("vocab-word");
+  const answersElem = document.getElementById("answers");
+  const farsiContextElem = document.getElementById("farsi-context");
+  const englishContextElem = document.getElementById("english-context");
+  const audioPlayer = document.getElementById("audio-player");
+  const backBtn = document.getElementById("back-btn");
+  const nextBtn = document.getElementById("next-btn");
+  const progressText = document.getElementById("progress-text");
+  const revealBtn = document.getElementById("reveal-btn");
+
+  let currentChances = 0; // track chances per word
+  let answeredCorrectly = false;
+
+  function loadWord(index) {
+    const vocab = vocabData[index];
+    currentChances = 0;
+    answeredCorrectly = false;
+
+    vocabWordElem.textContent = vocab.word;
+
+    // Prepare answer options array
+    let options = [
+      { text: vocab.correct, isCorrect: true },
+      { text: vocab.distractors[0], isCorrect: false },
+      { text: vocab.distractors[1], isCorrect: false },
+    ];
+
+    options = shuffleArray(options);
+
+    // Render answer boxes
+    answersElem.innerHTML = "";
+    const colors = ["color-blue", "color-orange", "color-purple"];
+    options.forEach((option, idx) => {
+      const div = document.createElement("div");
+      div.className = `answer-box ${colors[idx]}`;
+      div.textContent = option.text;
+      div.style.justifyContent = "center";
+      div.dataset.isCorrect = option.isCorrect;
+      div.dataset.index = idx;
+
+      // Clear any previous feedback span
+      let feedbackSpan = document.createElement("span");
+      feedbackSpan.className = "feedback";
+      div.appendChild(feedbackSpan);
+
+      div.addEventListener("click", () => {
+        if (answeredCorrectly) return; // no further clicks after correct answer
+        if (div.classList.contains("disabled")) return; // ignore clicks on disabled answers
+
+        currentChances++;
+
+        if (option.isCorrect) {
+          // Correct answer clicked
+          div.querySelector(".feedback").textContent = "✅";
+          answeredCorrectly = true;
+          disableAllExcept(div);
+        } else {
+          // Wrong answer clicked
+          div.querySelector(".feedback").textContent = "❌";
+
+          if (currentChances >= 2) {
+            // Reveal correct answer after second wrong attempt
+            showCorrectAnswer();
+            disableAllExcept(null);
+          } else {
+            // Disable only this wrong choice so user can try again
+            div.classList.add("disabled");
+          }
+        }
+      });
+
+      answersElem.appendChild(div);
+    });
+
+    farsiContextElem.textContent = vocab.farsiContext;
+    farsiContextElem.classList.remove("context-clear");
+    englishContextElem.textContent = "";
+    revealBtn.disabled = false;
+
+    // Load audio
+    audioPlayer.src = vocab.audio;
+    audioPlayer.load();
+
+    // Update navigation buttons and progress
+    progressText.textContent = `Vocabulary ${index + 1} of ${totalWords}`;
+    backBtn.disabled = index === 0;
+    nextBtn.disabled = index === totalWords - 1;
+  }
+
+  function disableAllExcept(exceptDiv) {
+    const answerBoxes = answersElem.querySelectorAll(".answer-box");
+    answerBoxes.forEach(box => {
+      if (box !== exceptDiv) {
+        box.classList.add("disabled");
+      }
+    });
+  }
+
+  function showCorrectAnswer() {
+    const answerBoxes = answersElem.querySelectorAll(".answer-box");
+    answerBoxes.forEach(box => {
+      if (box.dataset.isCorrect === "true") {
+        box.querySelector(".feedback").textContent = "✅";
+      }
+    });
+  }
+
+  document.getElementById("reveal-btn").addEventListener("click", () => {
+    farsiContextElem.classList.add("context-clear");
+    englishContextElem.textContent = vocabData[currentIndex].englishContext;
+    document.getElementById("reveal-btn").disabled = true;
+  });
+
+  document.getElementById("back-btn").addEventListener("click", () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      loadWord(currentIndex);
+    }
+  });
+
+  document.getElementById("next-btn").addEventListener("click", () => {
+    if (currentIndex < totalWords - 1) {
+      currentIndex++;
+      loadWord(currentIndex);
+    }
+  });
+
+  // Initialize
+  loadWord(currentIndex);
+</script>
+
+</body>
+</html>
